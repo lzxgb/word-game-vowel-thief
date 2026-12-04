@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Vowel Thief</title>
+<style>
+  :root {
+    --bg-deep: #13101d;
+    --bg-panel: #1d182d;
+    --bg-card: #26203b;
+    --border-soft: rgba(255, 224, 150, 0.16);
+    --ink-cream: #fdf6e3;
+    --ink-muted: #b8b0cc;
+    --amber: #ffb84d;
+    --amber-glow: #ff8c32;
+    --emerald: #34d399;
+    --emerald-bg: rgba(52, 211, 153, 0.16);
+    --crimson: #ff5c6c;
+    --crimson-bg: rgba(255, 92, 108, 0.18);
+    --gold-hint: #fde047;
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background:
+      radial-gradient(circle at 50% 18%, rgba(255, 184, 77, 0.14), transparent 52%),
+      radial-gradient(circle at 15% 85%, rgba(124, 92, 255, 0.14), transparent 45%),
+      var(--bg-deep);
+    color: var(--ink-cream);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .app {
+    height: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---- Start Screen ---- */
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    background: linear-gradient(155deg, rgba(38, 32, 59, 0.96), rgba(24, 19, 38, 0.96));
+    border: 1.5px solid var(--border-soft);
+    border-radius: 24px;
+    padding: 24px 32px;
+    width: 100%;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+  }
+
+  .mascot-wrap {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 184, 77, 0.16);
+    border: 1px solid rgba(255, 184, 77, 0.35);
+    color: var(--amber);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1.title {
+    margin: 0;
+    font-size: 52px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink-cream);
+    text-shadow: 0 4px 22px rgba(255, 140, 50, 0.25);
+  }
+
+  .pitch {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.4;
+    color: #ded6ef;
+    max-width: 640px;
+  }
+
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    width: 100%;
+  }
+
+  .rule-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rule-tag {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  .rule-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--ink-cream);
+  }
+
+  .rule-example {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--emerald);
+    background: rgba(19, 16, 29, 0.72);
+    padding: 6px 10px;
+    border-radius: 10px;
+    align-self: flex-start;
+  }
+
+  .rule-desc {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  .controls-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: rgba(29, 24, 45, 0.88);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 16px 24px;
+  }
+
+  .controls-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    font-size: 16px;
+    color: #e4ddf4;
+  }
+
+  .controls-list strong {
+    color: var(--amber);
+  }
+
+  .btn-primary {
+    appearance: none;
+    border: none;
+    border-radius: 16px;
+    padding: 16px 36px;
+    font-family: var(--font-sans);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #1a1207;
+    background: linear-gradient(135deg, #ffd166, #ff9f1c);
+    box-shadow: 0 10px 28px rgba(255, 159, 28, 0.35);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(255, 159, 28, 0.48);
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px);
+  }
+
+  /* ---- Play Screen ---- */
+  .hud {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: center;
+    gap: 24px;
+    background: var(--bg-panel);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 14px 22px;
+  }
+
+  .hud-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .hud-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .hud-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--ink-cream);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-value.amber { color: var(--amber); }
+
+  .level-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--amber);
+    background: rgba(255, 184, 77, 0.14);
+    border: 1px solid rgba(255, 184, 77, 0.3);
+    padding: 5px 14px;
+    border-radius: 999px;
+    align-self: flex-start;
+    white-space: nowrap;
+  }
+
+  .lives-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .heart-svg {
+    width: 28px;
+    height: 28px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .heart-svg.lost {
+    opacity: 0.24;
+    transform: scale(0.88);
+  }
+
+  .btn-ghost {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink-cream);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .play-card {
+    width: 100%;
+    background: linear-gradient(165deg, rgba(38, 32, 59, 0.98), rgba(26, 21, 41, 0.98));
+    border: 2px solid var(--border-soft);
+    border-radius: 26px;
+    padding: 26px 32px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .play-card.flash-wrong {
+    border-color: var(--crimson);
+    box-shadow: 0 0 0 4px rgba(255, 92, 108, 0.28), 0 24px 56px rgba(0, 0, 0, 0.5);
+    animation: shake 0.36s ease-in-out;
+  }
+
+  .play-card.flash-rescued {
+    border-color: var(--emerald);
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.24), 0 24px 56px rgba(0, 0, 0, 0.5);
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  .play-card-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .hint-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(255, 184, 77, 0.15);
+    border: 1.5px solid rgba(255, 184, 77, 0.42);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  .word-progress {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .board-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0;
+  }
+
+  .letter-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .tile {
+    width: 78px;
+    height: 88px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 48px;
+    font-weight: 800;
+    background: #332b4f;
+    border: 2px solid rgba(253, 246, 227, 0.22);
+    color: var(--ink-cream);
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.28);
+  }
+
+  .tile.stolen {
+    background: rgba(19, 16, 29, 0.85);
+    border: 2.5px dashed rgba(255, 184, 77, 0.52);
+    color: var(--amber);
+  }
+
+  .tile.revealed {
+    background: rgba(253, 224, 71, 0.16);
+    border: 2px solid var(--gold-hint);
+    color: var(--gold-hint);
+  }
+
+  .typed-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .typed-slot {
+    width: 78px;
+    height: 54px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 30px;
+    font-weight: 800;
+    background: rgba(19, 16, 29, 0.65);
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    color: var(--ink-muted);
+    transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+  }
+
+  .typed-slot.cursor {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 2px rgba(255, 184, 77, 0.22);
+  }
+
+  .typed-slot.match {
+    background: var(--emerald-bg);
+    border-color: var(--emerald);
+    color: var(--emerald);
+  }
+
+  .typed-slot.mismatch {
+    background: var(--crimson-bg);
+    border-color: var(--crimson);
+    color: var(--crimson);
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 640px;
+  }
+
+  .word-input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 20px;
+    border-radius: 14px;
+    border: 2px solid rgba(255, 184, 77, 0.35);
+    background: rgba(19, 16, 29, 0.9);
+    color: var(--ink-cream);
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-align: center;
+    outline: none;
+  }
+
+  .word-input:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(255, 184, 77, 0.24);
+  }
+
+  .word-input::placeholder {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: #8f86ab;
+  }
+
+  .btn-hint {
+    appearance: none;
+    border: 1.5px solid rgba(253, 224, 71, 0.45);
+    background: rgba(253, 224, 71, 0.12);
+    color: var(--gold-hint);
+    border-radius: 14px;
+    padding: 14px 20px;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-hint:hover:not(:disabled) {
+    background: rgba(253, 224, 71, 0.22);
+  }
+
+  .btn-hint:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* ---- Candle Timer ---- */
+  .candle-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .candle-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .candle-time {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--amber);
+  }
+
+  .candle-time.urgent {
+    color: var(--crimson);
+  }
+
+  .candle-track {
+    position: relative;
+    height: 24px;
+    border-radius: 999px;
+    background: rgba(19, 16, 29, 0.92);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    overflow: visible;
+    padding: 3px;
+  }
+
+  .candle-wax {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f3e8d2 0%, #ffe6a7 68%, #ffb84d 100%);
+    box-shadow: 0 0 18px rgba(255, 184, 77, 0.45);
+    transition: width 0.05s linear;
+  }
+
+  .candle-wax.urgent {
+    background: linear-gradient(90deg, #ff9b85 0%, #ff5c6c 100%);
+    box-shadow: 0 0 18px rgba(255, 92, 108, 0.55);
+  }
+
+  .candle-flame {
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-62%);
+    width: 24px;
+    height: 30px;
+    pointer-events: none;
+    filter: drop-shadow(0 0 8px rgba(255, 184, 77, 0.9));
+  }
+
+  .feedback-line {
+    min-height: 26px;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: var(--ink-muted);
+  }
+
+  .feedback-line.rescued { color: var(--emerald); }
+  .feedback-line.wrong, .feedback-line.timeout { color: var(--crimson); }
+  .feedback-line.hint { color: var(--gold-hint); }
+
+  /* ---- End Screen ---- */
+  .end-card {
+    width: 100%;
+    background: linear-gradient(165deg, rgba(38, 32, 59, 0.98), rgba(24, 19, 38, 0.98));
+    border: 2px solid var(--border-soft);
+    border-radius: 26px;
+    padding: 30px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+  }
+
+  .end-title {
+    margin: 0;
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ink-cream);
+  }
+
+  .end-subtitle {
+    margin: 0;
+    font-size: 19px;
+    color: var(--ink-muted);
+  }
+
+  .stats-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .stat-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 18px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .stat-num {
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--ink-cream);
+  }
+
+  .stat-num.amber { color: var(--amber); }
+  .stat-num.emerald { color: var(--emerald); }
+
+  .history-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 820px;
+  }
+
+  .word-chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .word-chip.ok {
+    background: var(--emerald-bg);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    color: var(--emerald);
+  }
+
+  .word-chip.miss {
+    background: var(--crimson-bg);
+    border: 1px solid rgba(255, 92, 108, 0.45);
+    color: var(--crimson);
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
+
+  <!-- SCREEN 1: START / HOW TO PLAY -->
+  <section id="screen-start" class="screen active" aria-label="Start and How to Play">
+    <div class="hero">
+      <div class="mascot-wrap" aria-hidden="true">
+        <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+          <!-- Candlelight aura -->
+          <circle cx="80" cy="82" r="72" fill="#ffb84d" fill-opacity="0.1"/>
+          <!-- Sack of stolen vowels -->
+          <path d="M98 76 C126 74, 144 98, 138 128 C134 144, 100 146, 90 132 C84 122, 86 84, 98 76 Z" fill="#9a6b3b" stroke="#5c3c1e" stroke-width="3"/>
+          <path d="M95 76 L112 68 L118 78" stroke="#5c3c1e" stroke-width="3" stroke-linecap="round"/>
+          <text x="103" y="114" fill="#fde047" font-family="monospace" font-size="18" font-weight="800">A</text>
+          <text x="118" y="128" fill="#ffb84d" font-family="monospace" font-size="16" font-weight="800">E</text>
+          <text x="116" y="102" fill="#fdf6e3" font-family="monospace" font-size="14" font-weight="800">O</text>
+          <!-- Thief cloak -->
+          <path d="M26 142 C28 102, 46 82, 68 82 C90 82, 106 102, 108 142 Z" fill="#2c2547" stroke="#544982" stroke-width="3"/>
+          <!-- Head & hood -->
+          <circle cx="68" cy="60" r="28" fill="#221c38" stroke="#544982" stroke-width="3"/>
+          <!-- Bandit mask -->
+          <rect x="44" y="50" width="48" height="17" rx="8.5" fill="#110e1c"/>
+          <!-- Glowing eyes -->
+          <circle cx="57" cy="58.5" r="4" fill="#ffb84d"/>
+          <circle cx="79" cy="58.5" r="4" fill="#ffb84d"/>
+          <!-- Mischievous grin -->
+          <path d="M60 73 Q68 79 77 73" stroke="#fdf6e3" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Hat brim -->
+          <path d="M36 44 Q68 32 100 44" stroke="#6d5ea8" stroke-width="5" stroke-linecap="round"/>
+          <path d="M46 41 L54 20 L82 20 L90 41 Z" fill="#2c2547" stroke="#6d5ea8" stroke-width="2.5"/>
+          <!-- Little flickering candle -->
+          <rect x="20" y="108" width="16" height="34" rx="4" fill="#f7ead2" stroke="#d4b483" stroke-width="2"/>
+          <path d="M28 88 C33 95, 34 103, 28 106 C22 103, 23 95, 28 88 Z" fill="#ffb84d"/>
+          <path d="M28 94 C30 98, 30 102, 28 104 C26 102, 26 98, 28 94 Z" fill="#fff3b0"/>
+        </svg>
+      </div>
+      <div class="hero-copy">
+        <span class="eyebrow">Original Word Rescue Game</span>
+        <h1 class="title">The Vowel Thief</h1>
+        <p class="pitch">
+          A sneaky thief steals letters from everyday words. Type the full word back before the candle burns down to rescue every letter!
+        </p>
+      </div>
+    </div>
+
+    <div class="rules-grid">
+      <div class="rule-card">
+        <span class="rule-tag">Levels 1–2</span>
+        <span class="rule-title">Vowels Stolen</span>
+        <span class="rule-example">B_N_N_</span>
+        <p class="rule-desc">All vowels disappear after the first letter. Use the 1-word category hint to spot the word fast.</p>
+      </div>
+      <div class="rule-card">
+        <span class="rule-tag">Levels 3–4</span>
+        <span class="rule-title">Vowels + 1 Consonant</span>
+        <span class="rule-example">B___N_</span>
+        <p class="rule-desc">The thief gets bolder and pockets an extra consonant too, while the candle burns quicker.</p>
+      </div>
+      <div class="rule-card">
+        <span class="rule-tag">Level 5+</span>
+        <span class="rule-title">Only Bookends Remain</span>
+        <span class="rule-example">B____A</span>
+        <p class="rule-desc">Only the first and last letters stay behind! Rely on streaks, speed, and hints to survive.</p>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="controls-list">
+        <span><strong>Controls:</strong> Type the full word + <strong>Enter</strong></span>
+        <span><strong>Hint (H / Tab):</strong> Reveal 1 letter (−30 pts)</span>
+        <span><strong>Penalties:</strong> Wrong Enter −3s candle · Timeout −1 life (3 ♥)</span>
+      </div>
+      <button id="btn-start" class="btn-primary" type="button">Start Game</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: PLAY -->
+  <section id="screen-play" class="screen" aria-label="Play Screen">
+    <header class="hud">
+      <div class="hud-block">
+        <span class="hud-label">Score</span>
+        <div class="hud-value amber" id="hud-score">0</div>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Streak</span>
+        <div class="hud-value">
+          <svg width="22" height="24" viewBox="0 0 24 26" fill="none" aria-hidden="true">
+            <path d="M12 2 C17 8, 21 13, 19 19 C18 23, 15 25, 12 25 C8 25, 5 22, 5 18 C5 13, 9 9, 12 2 Z" fill="#ff8c32"/>
+            <path d="M12 10 C15 14, 16 17, 15 20 C14 22, 13 23, 12 23 C10 23, 9 21, 9 19 C9 16, 10 13, 12 10 Z" fill="#fde047"/>
+          </svg>
+          <span id="hud-streak">0</span>
+        </div>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Level &amp; Theft</span>
+        <div class="level-pill" id="hud-level">Level 1 · Vowels stolen</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div class="lives-row" id="hud-lives" aria-label="Lives"></div>
+        <button id="btn-mute" class="btn-ghost" type="button" aria-label="Toggle sound">Sound On</button>
+      </div>
+    </header>
+
+    <div id="play-card" class="play-card">
+      <div class="play-card-top">
+        <div class="hint-badge" id="word-hint">Hint: fruit</div>
+        <div class="word-progress" id="word-progress">Word 1 · 100 pts + 10/s</div>
+      </div>
+
+      <div class="board-wrap">
+        <div class="letter-row" id="letter-tiles" aria-label="Stolen word letters"></div>
+        <div class="typed-row" id="typed-slots" aria-label="Live typed feedback"></div>
+      </div>
+
+      <div class="input-row">
+        <input
+          id="word-input"
+          class="word-input"
+          type="text"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="Type the full word, press Enter..."
+          aria-label="Type the full word"
+        >
+        <button id="btn-hint" class="btn-hint" type="button">Hint (H / Tab) −30</button>
+      </div>
+
+      <div class="candle-section">
+        <div class="candle-header">
+          <span>Candle Fuse</span>
+          <span class="candle-time" id="candle-time">12.0s</span>
+        </div>
+        <div class="candle-track">
+          <div class="candle-wax" id="candle-wax">
+            <svg class="candle-flame" viewBox="0 0 24 30" fill="none" aria-hidden="true">
+              <path d="M12 2 C18 10, 20 18, 12 27 C4 18, 6 10, 12 2 Z" fill="#ff9f1c"/>
+              <path d="M12 9 C15 14, 16 19, 12 25 C8 19, 9 14, 12 9 Z" fill="#fff3b0"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-line" id="feedback-line">Type the missing letters back and press Enter.</div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: END / GAME OVER -->
+  <section id="screen-end" class="screen" aria-label="Game Over Screen">
+    <div class="end-card">
+      <span class="eyebrow">Run Complete</span>
+      <h2 class="end-title">The Candle Burned Out!</h2>
+      <p class="end-subtitle" id="end-subtitle">The thief slipped into the night — ready for another round?</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Final Score</span>
+          <span class="stat-num amber" id="end-score">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Words Rescued</span>
+          <span class="stat-num emerald" id="end-rescued">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Best Streak</span>
+          <span class="stat-num" id="end-streak">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Level Reached</span>
+          <span class="stat-num" id="end-level">1</span>
+        </div>
+      </div>
+
+      <div class="history-chips" id="end-history" aria-label="Words from this run"></div>
+
+      <button id="btn-play-again" class="btn-primary" type="button">Play Again</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
